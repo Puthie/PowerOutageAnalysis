@@ -7,7 +7,7 @@ I plan to use this dataset to explore the factors that cause power outages influ
 ### Characteristics of Dataset
 The original dataset has 1534 rows and 57 columns. However, I will only be using a subset of these columns to explore my research question.
 
-	| Column | Description |
+| Column | Description |
 | ----------- | ----------- |
 | `"YEAR"` | Year when the outage event occurred |
 | `"MONTH"` | Month when the outage event occurred |
