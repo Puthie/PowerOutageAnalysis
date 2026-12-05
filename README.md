@@ -8,22 +8,21 @@ In this project, I explore data on major power outages in the U.S. from January 
 I plan to use this dataset to explore the factors that cause power outages influence the severity of them. I will try to build a model that predicts how long a power outage will last after it has begun. 
 ### Characteristics of Dataset
 The original dataset has 1534 rows and 57 columns. However, I will only be using a subset of these columns to explore my research question.
-| Column | Description |
-| ----------- | ----------- |
-| `"YEAR"` | Year when the outage event occurred |
-| `"MONTH"` | Month when the outage event occurred |
-| `"U.S._STATE"` | Represents all the states in the continental U.S. |
-| `"ANOMALY.LEVEL"` | Oceanic El Nino/La Nina index referring to cold and warm episodes by season |
-| `"CLIMATE.CATEGORY"` | Climate episodes corresponding to the years: "Warm", "Normal", or "Cold" |
-| `"CLIMATE.REGION"` | Nine climatically consistent regions in continental U.S. |
-| `"OUTAGE.START.DATE"` | Day of the year when the outage event started |
-| `"OUTAGE.START.TIME"` | Time of the day when the outage event started |
-| `"OUTAGE.RESTORATION.DATE"` | Day of the year when power was restored to all customers |
-| `"OUTAGE.RESTORATION.TIME"` | Time of the day when power was restored to all the customers |
-| `"CAUSE.CATEGORY"` | Categories of all the events causing the major power outages |
-| `"OUTAGE.DURATION"` | Duration of outage events (in minutes) |
-| `"CUSTOMERS.AFFECTED"` | Number of customers affected by the power outage event |
-| `"POPULATION"` | Population in the U.S. state in a year |
+
+- `"YEAR"`: Year when the outage event occurred
+- `"MONTH"`: Month when the outage event occurred
+- `"U.S._STATE"`: Represents all the states in the continental U.S.
+- `"ANOMALY.LEVEL"`: Oceanic El Nino/La Nina index referring to cold and warm episodes by season
+- `"CLIMATE.CATEGORY"`: Climate episodes corresponding to the years: "Warm", "Normal", or "Cold"
+- `"CLIMATE.REGION"`: Nine climatically consistent regions in continental U.S.
+- `"OUTAGE.START.DATE"`: Day of the year when the outage event started
+- `"OUTAGE.START.TIME"`: Time of the day when the outage event started
+- `"OUTAGE.RESTORATION.DATE"`:  Time of the day when power was restored to all the customers
+- `"CAUSE.CATEGORY"`:  Categories of all the events causing the major power outages
+- `"OUTAGE.DURATION"`: Duration of outage events (in minutes)
+- `"CUSTOMERS.AFFECTED"`: Number of customers affected by the power outage event
+- `"POPULATION"`: Population in the U.S. state in a year
+
 ## Data Cleaning and Exploratory Data Analysis
 ### Data Cleaning
 To start off, I dropped the columns that I wasn't planning to use, so the only columns in the dataframe are the ones above
@@ -34,15 +33,22 @@ The `"OUTAGE.DURATION"` and `"CUSTOMERS.AFFECTED"` columns were strings, so I co
 
 When I was conducting EDA, I noticed that population is split between three general tiers, so I created a new column `"POPULATION_TIERS"` that splits the population data into three buckets.
 
-**maybe put a graph of that here**
+<iframe
+  src="assets/pop_tiers.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
 
-|    |   YEAR |   MONTH | U.S._STATE   |   ANOMALY.LEVEL | CLIMATE.CATEGORY   | CLIMATE.REGION     | OUTAGE.START        | OUTAGE.RESTORATION   | CAUSE.CATEGORY     |   OUTAGE.DURATION |   POPULATION |   CUSTOMERS.AFFECTED |   POPULATION_TIERS |   SEASON |   START_HOUR |   IMPUTED.CUSTOMERS.AFFECTED |
-|---:|-------:|--------:|:-------------|----------------:|:-------------------|:-------------------|:--------------------|:---------------------|:-------------------|------------------:|-------------:|---------------------:|-------------------:|---------:|-------------:|-----------------------------:|
-|  1 |   2011 |       7 | Minnesota    |            -0.3 | normal             | East North Central | 2011-07-01 17:00:00 | 2011-07-03 20:00:00  | severe weather     |              3060 |  5.34812e+06 |                70000 |                  0 |        2 |           17 |                        70000 |
-|  2 |   2014 |       5 | Minnesota    |            -0.1 | normal             | East North Central | 2014-05-11 18:38:00 | 2014-05-11 18:39:00  | intentional attack |                 1 |  5.45712e+06 |               179164 |                  0 |        1 |           18 |                       179164 |
-|  3 |   2010 |      10 | Minnesota    |            -1.5 | cold               | East North Central | 2010-10-26 20:00:00 | 2010-10-28 22:00:00  | severe weather     |              3000 |  5.3109e+06  |                70000 |                  0 |        3 |           20 |                        70000 |
-|  4 |   2012 |       6 | Minnesota    |            -0.1 | normal             | East North Central | 2012-06-19 04:30:00 | 2012-06-20 23:00:00  | severe weather     |              2550 |  5.38044e+06 |                68200 |                  0 |        2 |            4 |                        68200 |
-|  5 |   2015 |       7 | Minnesota    |             1.2 | warm               | East North Central | 2015-07-18 02:00:00 | 2015-07-19 07:00:00  | severe weather     |              1740 |  5.48959e+06 |               250000 |                  0 |        2 |            2 |                       250000 |
+This is the first five rows of the dataframe.
+
+|    |   YEAR |   MONTH | U.S._STATE   |   ANOMALY.LEVEL | CLIMATE.CATEGORY   | CLIMATE.REGION     | OUTAGE.START        | OUTAGE.RESTORATION   | CAUSE.CATEGORY     |   OUTAGE.DURATION |   POPULATION |   CUSTOMERS.AFFECTED |   POPULATION_TIERS |
+|---:|-------:|--------:|:-------------|----------------:|:-------------------|:-------------------|:--------------------|:---------------------|:-------------------|------------------:|-------------:|---------------------:|-------------------:|
+|  1 |   2011 |       7 | Minnesota    |            -0.3 | normal             | East North Central | 2011-07-01 17:00:00 | 2011-07-03 20:00:00  | severe weather     |              3060 |  5.34812e+06 |                70000 |                  0 |
+|  2 |   2014 |       5 | Minnesota    |            -0.1 | normal             | East North Central | 2014-05-11 18:38:00 | 2014-05-11 18:39:00  | intentional attack |                 1 |  5.45712e+06 |                  nan |                  0 |
+|  3 |   2010 |      10 | Minnesota    |            -1.5 | cold               | East North Central | 2010-10-26 20:00:00 | 2010-10-28 22:00:00  | severe weather     |              3000 |  5.3109e+06  |                70000 |                  0 |
+|  4 |   2012 |       6 | Minnesota    |            -0.1 | normal             | East North Central | 2012-06-19 04:30:00 | 2012-06-20 23:00:00  | severe weather     |              2550 |  5.38044e+06 |                68200 |                  0 |
+|  5 |   2015 |       7 | Minnesota    |             1.2 | warm               | East North Central | 2015-07-18 02:00:00 | 2015-07-19 07:00:00  | severe weather     |              1740 |  5.48959e+06 |               250000 |                  0 |
 
 ### Univariate Analysis
 To better understand the data, I performed some univariate analysis. I graphed a lot of different columns, but I'll explain some of the more relevant results below.
@@ -50,7 +56,7 @@ To better understand the data, I performed some univariate analysis. I graphed a
 Both `"OUTAGE.DURATION"` and `"CUSTOMERS.AFFECTED"` are very right skewed, which will make it difficult to predict outage duration since there are so many values near 0. This may lend itself to log-scaling both columns when creating a model.
 
 <iframe
-  src="assets/outageduration.html"
+  src="assets/duration.html"
   width="800"
   height="600"
   frameborder="0"
@@ -86,6 +92,7 @@ I grouped the data by the population tiers I created earlier and created a pivot
 
 ## Assessment of Missingness
 ### NMAR
+`"CUSTOMERS.AFFECTED"` may be NMAR. It's likely that when an outage is very small and doesn't affect a lot of customers, it may be left blank. This would mean that its missingness is based on the value itself and not other columns. A column that we could add that could explain the missingness is the name of the local utility company. That might explain why certain outages have missing `"CUSTOMERS.AFFECTED"`.
 ### Missingness Dependency
 Looking at the data, `"CUSTOMERS.AFFECTED"` has a relatively large number of missing values. I will test whether the missingness of `"CUSTOMERS.AFFECTED"` is dependent on any other columns. I chose a significance level of 0.05 and used TVD as my test statistic. 
 
