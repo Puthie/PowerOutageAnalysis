@@ -117,6 +117,18 @@ As you can see below, the observed TVD is much higher than the distribution of T
   frameborder="0"
 ></iframe>
 
+Next, I tested whether `"CUSTOMERS.AFFECTED"` was dependent on `"POPULATION_TIERS"`, since I found it possible that states with higher population might be either better or worse at reporting data. 
+
+**Null Hypothesis:** The missingness of `"CUSTOMERS.AFFECTED"` does not depend on `"POPULATION_TIERS"`.
+
+**Alternative Hypothesis:** The missingness of `"CUSTOMERS.AFFECTED"` does depend on `"POPULATION_TIERS"`.
+
+**Test Statistic:** Total Variation Distance (TVD)
+
+**Significance Level** 0.05
+
+After conducting a permutation test, the p-value was **0.112**, so we fail to reject reject the null hypothesis that `"CUSTOMERS.AFFECTED"` does not depend on `"U.S._STATE"`.
+
 ## Hypothesis Testing
 **Null Hypothesis:** Severe weather and equipment failure have the same outage duration, on average.
 
