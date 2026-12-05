@@ -47,7 +47,12 @@ Both `"OUTAGE.DURATION"` and `"CUSTOMERS.AFFECTED"` are very right skewed, which
 To understand the relationship between different variables, I also performed some bivariate analysis.
 
 One visualization I made with interesting results is looking at the average outage duration by the cause of the outage. The plot shows that the cause categories have a pretty big effect on outage duration, adn that fuel supply emergencies tend to cause the longest outages.
-**insert plot of Average Outage Duration by Cause of Outage**
+<iframe
+  src="assets/durationvcause.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
 ### Interesting Aggregates
 I grouped the data by the population tiers I created earlier and created a pivot table to see if different tiers of population are affected by outages of certain causes more than others. The data shows that smaller states tend to have outages caused by intentional attacks more than larger states. The states with the largest populations have the least outages caused by public appeal.
 **insert pivot table here**
@@ -86,7 +91,7 @@ I got a p-value of **0.4881**, which is greater than 0.05, so we fail to reject 
 ## Framing a Prediction Problem
 I will create a model to try to predict the duration of a power outage. This is a regression problem since `"OUTAGE.DURATION"` is a continuous variable. I am predicting outage duration because I think this is a variable that people care about a lot. 
 
-To evaluate my model, I am using R^2^ since that is a measure of how well the model explains the variation in the data. 
+To evaluate my model, I am using r-squared since that is a measure of how well the model explains the variation in the data. 
 
 The time of prediction is right after an outage has begun, so the variables we will know are `"YEAR"`, `"MONTH"`, `"U.S._STATE"`, `"ANOMALY.LEVEL"`, `"CLIMATE.CATEGORY"`, `"CLIMATE.REGION"`, `"OUTAGE.START`, `"CAUSE.CATEGORY"`, `"CUSTOMERS.AFFECTED"`, and `"POPULATION"`. I will use this information to predict the duration of a major power outage.
 ## Baseline Model
@@ -96,7 +101,7 @@ Before moving forward, I want to make it clear that I decided to transform the `
 
 I used a OneHotEncoder to use the `"CAUSE.CATEGORY"`, creating a column for 5 of the 6 cause categories.3. I also transformed the `"CUSTOMERS.AFFECTED"` column with a logarithm since it was very right-skewed. This helps it be a more useful feature. Before the log transformation, I imputed the data in this column using probabilistic imputation. I used `"POPULATION"` as is.
 
-After training and fitting the model, it had a test R^2^ of 0.3997. I don't think this R^2^ is particularly good, but given how skewed the data is, I don't think I can expect too much better. The test and train R^2^ were very similar to one another, which shows the model was not overfit.
+After training and fitting the model, it had a test r-squared of 0.3997. I don't think this r-squared is particularly good, but given how skewed the data is, I don't think I can expect too much better. The test and train r-squared were very similar to one another, which shows the model was not overfit.
 ## Final Model
 My final model included the features `"SEASON"` (ordinal), `"CLIMATE.REGION"` (nominal), and `"START.HOUR"` (ordinal), along with the same features from the baseline model, `"CAUSE.CATEGORY"` (nominal), `"POPULATION"` (quantitative), and `"CUSTOMERS.AFFECTED"` (quantitative).
 
@@ -111,17 +116,17 @@ I decided to use a RandomForestRegressor, and used GridSearchCV to find the best
  'rf__min_samples_leaf': 1,
  'rf__n_estimators': 200}
 
-This model's R^2^ was 0.4702 which is bettter than the baseline model, but not that much better. The training R^2^ improved significantly, but that has to do more with the new regressor than with the model improving that much.
+This model's r-squared was 0.4702 which is bettter than the baseline model, but not that much better. The training r-squared improved significantly, but that has to do more with the new regressor than with the model improving that much.
 ## Fairness Analysis
 For fairness analysis, I looked at the east vs. west regions of the U.S. I used the climate regions and split them generally into two groups, east and west. I put the East North Central, Southeast, Northeast, and South regions as east, and the West, Southwest, Northwest, West North Central, and Central regions as West. 
 
 I decided on these groups because `"CLIMATE.REGION"` had an impact on the predictions, so I want to make sure that the model is able to predict accurately regardless of what region the outage is in. 
 
-For my evaluation metric, I used R^2^, since that shows how well the model fits the data. I conducted a permutation test with 10_000 iterations. 
+For my evaluation metric, I used r-squared, since that shows how well the model fits the data. I conducted a permutation test with 10_000 iterations. 
 
-**Null Hypothesis**: The model is fair. The R^2 is the same for both east coast and west coast, and any differences are due to chance.
-**Alternative Hypothesis**: The model is not fair. The R^2 is higher for east coast.
-**Test statistic**: Difference in R^2 (east minus west).
+**Null Hypothesis**: The model is fair. The r-squared is the same for both east coast and west coast, and any differences are due to chance.
+**Alternative Hypothesis**: The model is not fair. The r-squared is higher for east coast.
+**Test statistic**: Difference in r-squared (east minus west).
 **Significance level**: 0.01.
 
 After conducting the permutation test, I got a p-value of 0.0065, which is under our threshold of 0.01, so we reject the null hypothesis that the model is fair. 
