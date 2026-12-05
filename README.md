@@ -47,12 +47,14 @@ Both `"OUTAGE.DURATION"` and `"CUSTOMERS.AFFECTED"` are very right skewed, which
 To understand the relationship between different variables, I also performed some bivariate analysis.
 
 One visualization I made with interesting results is looking at the average outage duration by the cause of the outage. The plot shows that the cause categories have a pretty big effect on outage duration, adn that fuel supply emergencies tend to cause the longest outages.
+
 <iframe
   src="assets/durationvcause.html"
   width="800"
   height="600"
   frameborder="0"
 ></iframe>
+
 ### Interesting Aggregates
 I grouped the data by the population tiers I created earlier and created a pivot table to see if different tiers of population are affected by outages of certain causes more than others. The data shows that smaller states tend to have outages caused by intentional attacks more than larger states. The states with the largest populations have the least outages caused by public appeal.
 **insert pivot table here**
