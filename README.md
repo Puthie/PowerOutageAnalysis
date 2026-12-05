@@ -36,13 +36,33 @@ When I was conducting EDA, I noticed that population is split between three gene
 
 **maybe put a graph of that here**
 
-**put head of df here**
+|    |   YEAR |   MONTH | U.S._STATE   |   ANOMALY.LEVEL | CLIMATE.CATEGORY   | CLIMATE.REGION     | OUTAGE.START        | OUTAGE.RESTORATION   | CAUSE.CATEGORY     |   OUTAGE.DURATION |   POPULATION |   CUSTOMERS.AFFECTED |   POPULATION_TIERS |   SEASON |   START_HOUR |   IMPUTED.CUSTOMERS.AFFECTED |
+|---:|-------:|--------:|:-------------|----------------:|:-------------------|:-------------------|:--------------------|:---------------------|:-------------------|------------------:|-------------:|---------------------:|-------------------:|---------:|-------------:|-----------------------------:|
+|  1 |   2011 |       7 | Minnesota    |            -0.3 | normal             | East North Central | 2011-07-01 17:00:00 | 2011-07-03 20:00:00  | severe weather     |              3060 |  5.34812e+06 |                70000 |                  0 |        2 |           17 |                        70000 |
+|  2 |   2014 |       5 | Minnesota    |            -0.1 | normal             | East North Central | 2014-05-11 18:38:00 | 2014-05-11 18:39:00  | intentional attack |                 1 |  5.45712e+06 |               179164 |                  0 |        1 |           18 |                       179164 |
+|  3 |   2010 |      10 | Minnesota    |            -1.5 | cold               | East North Central | 2010-10-26 20:00:00 | 2010-10-28 22:00:00  | severe weather     |              3000 |  5.3109e+06  |                70000 |                  0 |        3 |           20 |                        70000 |
+|  4 |   2012 |       6 | Minnesota    |            -0.1 | normal             | East North Central | 2012-06-19 04:30:00 | 2012-06-20 23:00:00  | severe weather     |              2550 |  5.38044e+06 |                68200 |                  0 |        2 |            4 |                        68200 |
+|  5 |   2015 |       7 | Minnesota    |             1.2 | warm               | East North Central | 2015-07-18 02:00:00 | 2015-07-19 07:00:00  | severe weather     |              1740 |  5.48959e+06 |               250000 |                  0 |        2 |            2 |                       250000 |
+
 ### Univariate Analysis
 To better understand the data, I performed some univariate analysis. I graphed a lot of different columns, but I'll explain some of the more relevant results below.
 
 Both `"OUTAGE.DURATION"` and `"CUSTOMERS.AFFECTED"` are very right skewed, which will make it difficult to predict outage duration since there are so many values near 0. This may lend itself to log-scaling both columns when creating a model.
 
-**insert two graphs here**
+<iframe
+  src="assets/outageduration.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
+
+<iframe
+  src="assets/customersaffected.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
+
 ### Bivariate Analysis
 To understand the relationship between different variables, I also performed some bivariate analysis.
 
@@ -57,7 +77,13 @@ One visualization I made with interesting results is looking at the average outa
 
 ### Interesting Aggregates
 I grouped the data by the population tiers I created earlier and created a pivot table to see if different tiers of population are affected by outages of certain causes more than others. The data shows that smaller states tend to have outages caused by intentional attacks more than larger states. The states with the largest populations have the least outages caused by public appeal.
-**insert pivot table here**
+
+|   POPULATION_TIERS |   equipment failure |   fuel supply emergency |   intentional attack |   islanding |   public appeal |   severe weather |   system operability disruption |
+|-------------------:|--------------------:|------------------------:|---------------------:|------------:|----------------:|-----------------:|--------------------------------:|
+|                  0 |                  23 |                      13 |                  285 |          16 |              36 |              551 |                              45 |
+|                  1 |                  10 |                      15 |                   24 |           0 |              24 |              123 |                              36 |
+|                  2 |                  21 |                      10 |                   23 |          28 |               9 |               67 |                              39 |
+
 ## Assessment of Missingness
 ### NMAR
 ### Missingness Dependency
@@ -77,7 +103,13 @@ After conducting a permutation test, the p-value was **0.0**, so we reject the n
 
 As you can see below, the observed TVD is much higher than the distribution of TVD under the null hypothesis, so it is very unlikely that `"CUSTOMERS.AFFECTED"` doesn't depend on `"U.S._STATE"`.
 
-**insert graph of Empirical Distribution of the TVD below**
+<iframe
+  src="assets/missing_tvd.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
+
 ## Hypothesis Testing
 **Null Hypothesis:** Severe weather and equipment failure have the same outage duration, on average.
 
