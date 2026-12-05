@@ -26,6 +26,16 @@ The original dataset has 1534 rows and 57 columns. However, I will only be using
 ### Bivariate Analysis
 ### Interesting Aggregates
 ## Assessment of Missingness
+### NMAR
+### Missingness Dependency
+Looking at the data, `"CUSTOMERS.AFFECTED"` has a relatively large number of missing values. I will test whether the missingness of `"CUSTOMERS.AFFECTED"` is dependent on any other columns. I chose a significance level of 0.05 and used TVD as my test statistic. 
+
+First, I tested whether `"CUSTOMERS.AFFECTED"` was dependent on `"U.S._STATE"`, since I found it likely that certain states might be bettter at reporting this variable than others. 
+
+**Null Hypothesis** The missingness of `"CUSTOMERS.AFFECTED"` does not depend on `"U.S._STATE"`.
+**Alternative Hypothesis** The missingness of `"CUSTOMERS.AFFECTED"` does depend on `"U.S._STATE"`.
+
+After conducting a permutation test, the p-value was **0.0**, so we reject the null hypothesis that `"CUSTOMERS.AFFECTED"` does not depend on `"U.S._STATE"`.
 ## Hypothesis Testing
 ## Framing a Prediction Problem
 ## Baseline Model
