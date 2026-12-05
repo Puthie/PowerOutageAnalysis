@@ -1,4 +1,4 @@
-# PowerOutageAnalysis
+# Power Outage Analysis
 Ruth George
 DSC 80 Fall 2026
 ## Introduction
