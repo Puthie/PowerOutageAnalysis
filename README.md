@@ -38,7 +38,11 @@ When I was conducting EDA, I noticed that population is split between three gene
 
 **put head of df here**
 ### Univariate Analysis
-To better understand the data, I performed some univariate analysis. 
+To better understand the data, I performed some univariate analysis. I graphed a lot of different columns, but I'll explain some of the more relevant results below.
+
+Both `"OUTAGE.DURATION"` and `"CUSTOMERS.AFFECTED"` are very right skewed, which will make it difficult to predict outage duration since there are so many values near 0. This may lend itself to log-scaling both columns when creating a model.
+
+**insert two graphs here**
 ### Bivariate Analysis
 To understand the relationship between different variables, I also performed some bivariate analysis.
 
@@ -55,11 +59,69 @@ Looking at the data, `"CUSTOMERS.AFFECTED"` has a relatively large number of mis
 First, I tested whether `"CUSTOMERS.AFFECTED"` was dependent on `"U.S._STATE"`, since I found it likely that certain states might be bettter at reporting this variable than others. 
 
 **Null Hypothesis:** The missingness of `"CUSTOMERS.AFFECTED"` does not depend on `"U.S._STATE"`.
+
 **Alternative Hypothesis:** The missingness of `"CUSTOMERS.AFFECTED"` does depend on `"U.S._STATE"`.
 
+**Test Statistic:** Total Variation Distance (TVD)
+
+**Significance Level** 0.05
+
 After conducting a permutation test, the p-value was **0.0**, so we reject the null hypothesis that `"CUSTOMERS.AFFECTED"` does not depend on `"U.S._STATE"`.
+
+As you can see below, the observed TVD is much higher than the distribution of TVD under the null hypothesis, so it is very unlikely that `"CUSTOMERS.AFFECTED"` doesn't depend on `"U.S._STATE"`.
+
+**insert graph of Empirical Distribution of the TVD below**
 ## Hypothesis Testing
+**Null Hypothesis:** Severe weather and equipment failure have the same outage duration, on average.
+
+**Alternative Hypothesis:** Severe weather and equipment failure have different outage durations, on average.
+
+**Test Statistic:** Absolute difference in mean outage duration.
+
+**Significance Level:** 0.05
+
+I performed a permutation test with 10,000 simulations to create an empirical distribution of the test statistic under the null hypothesis.
+
+I got a p-value of **0.4881**, which is greater than 0.05, so we fail to reject the null hypothesis that severe weather and equipment failure have the same mean outage duration.
 ## Framing a Prediction Problem
+I will create a model to try to predict the duration of a power outage. This is a regression problem since `"OUTAGE.DURATION"` is a continuous variable. I am predicting outage duration because I think this is a variable that people care about a lot. 
+
+To evaluate my model, I am using R^2^ since that is a measure of how well the model explains the variation in the data. 
+
+The time of prediction is right after an outage has begun, so the variables we will know are `"YEAR"`, `"MONTH"`, `"U.S._STATE"`, `"ANOMALY.LEVEL"`, `"CLIMATE.CATEGORY"`, `"CLIMATE.REGION"`, `"OUTAGE.START`, `"CAUSE.CATEGORY"`, `"CUSTOMERS.AFFECTED"`, and `"POPULATION"`. I will use this information to predict the duration of a major power outage.
 ## Baseline Model
+My baseline model is a linear regression model using the features `"CAUSE.CATEGORY"` (nominal), `"POPULATION"` (quantitative), and `"CUSTOMERS.AFFECTED"` (quantitative). 
+
+Before moving forward, I want to make it clear that I decided to transform the `"OUTAGE.DURATION"` column with a logarithm. Since the duration of the outages is very right skewed, the model would struggle to predict the durations with any accuracy. By transforming the column with a logarithm, the data is more evenly spread out and the model isn't biased toward lower outage durations.
+
+I used a OneHotEncoder to use the `"CAUSE.CATEGORY"`, creating a column for 5 of the 6 cause categories.3. I also transformed the `"CUSTOMERS.AFFECTED"` column with a logarithm since it was very right-skewed. This helps it be a more useful feature. Before the log transformation, I imputed the data in this column using probabilistic imputation. I used `"POPULATION"` as is.
+
+After training and fitting the model, it had a test R^2^ of 0.3997. I don't think this R^2^ is particularly good, but given how skewed the data is, I don't think I can expect too much better. The test and train R^2^ were very similar to one another, which shows the model was not overfit.
 ## Final Model
+My final model included the features `"SEASON"` (ordinal), `"CLIMATE.REGION"` (nominal), and `"START.HOUR"` (ordinal), along with the same features from the baseline model, `"CAUSE.CATEGORY"` (nominal), `"POPULATION"` (quantitative), and `"CUSTOMERS.AFFECTED"` (quantitative).
+
+I included `"SEASON"` because I think that different seasons probably bring with them different challenges that might affect how long it takes to repair an outage. For example, if the weather is bad in the winter, outage duration may be higher since it takes longer for workers to get to the problem.
+
+I included `"START.HOUR"`since it probably affects the duration of outage in a similar way to `"SEASON"` since outages during the day could potentially take longer to fix due to traffic around electricity poles.
+
+I included `"CLIMATE.REGION"` since regions with more extreme climates might have more problems with outages that might cause them to last longer. Different regions could also have different types of infrastructure that make outages last longer or shorter than other regions.
+
+I decided to use a RandomForestRegressor, and used GridSearchCV to find the best hyperparameters. I chose to try different max_depths for the decision tress since that controls overfitting. I also tried different minimums for number of samples on each leaf node since that can affect how the model generalizes. I also tried different criterion. The best hyperparameters were {'rf__criterion': 'squared_error',
+ 'rf__max_depth': 8,
+ 'rf__min_samples_leaf': 1,
+ 'rf__n_estimators': 200}
+
+This model's R^2^ was 0.4702 which is bettter than the baseline model, but not that much better. The training R^2^ improved significantly, but that has to do more with the new regressor than with the model improving that much.
 ## Fairness Analysis
+For fairness analysis, I looked at the east vs. west regions of the U.S. I used the climate regions and split them generally into two groups, east and west. I put the East North Central, Southeast, Northeast, and South regions as east, and the West, Southwest, Northwest, West North Central, and Central regions as West. 
+
+I decided on these groups because `"CLIMATE.REGION"` had an impact on the predictions, so I want to make sure that the model is able to predict accurately regardless of what region the outage is in. 
+
+For my evaluation metric, I used R^2^, since that shows how well the model fits the data. I conducted a permutation test with 10_000 iterations. 
+
+**Null Hypothesis**: The model is fair. The R^2 is the same for both east coast and west coast, and any differences are due to chance.
+**Alternative Hypothesis**: The model is not fair. The R^2 is higher for east coast.
+**Test statistic**: Difference in R^2 (east minus west).
+**Significance level**: 0.01.
+
+After conducting the permutation test, I got a p-value of 0.0065, which is under our threshold of 0.01, so we reject the null hypothesis that the model is fair. 
